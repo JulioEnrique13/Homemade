@@ -1,0 +1,24 @@
+# One-click Render config. After "New + → Blueprint" and pointing it at this repo,
+# Render will create the web service, the persistent disk, and prompt you for the
+# OPENAI_API_KEY value. JWT_SECRET is generated automatically.
+services:
+  - type: web
+    name: homemed
+    runtime: node
+    plan: starter            # $7/month — needed for the persistent disk below.
+    buildCommand: npm install && npm run build
+    startCommand: node server.js
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false           # Render will prompt you for this on first deploy.
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: homemed-data
+      mountPath: /var/data
+      sizeGB: 1
